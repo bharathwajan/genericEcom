@@ -1,0 +1,32 @@
+apiVersion: v1
+data:
+  mimir.yaml: |-
+    target: all,alertmanager,overrides-exporter
+    multitenancy_enabled: false
+
+    blocks_storage:
+      backend: filesystem
+      bucket_store:
+        sync_dir: /tmp/mimir/tsdb-sync
+      filesystem:
+        dir: /tmp/mimir/data
+
+    server:
+      http_listen_port: 9009
+
+    # ADD THESE LINES to force single-node mode
+    ingester:
+      ring:
+        replication_factor: 1
+
+    store_gateway:
+      sharding_ring:
+        replication_factor: 1
+kind: ConfigMap
+metadata:
+  annotations:
+    use-subpath: "true"
+  labels:
+    io.kompose.service: mimir
+  name: mimir-cm0
+  namespace: monitoring

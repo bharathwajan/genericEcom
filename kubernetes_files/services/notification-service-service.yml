@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+  namespace: production
+spec:
+  clusterIP: None # CRITICAL: Makes this a Headless Service for gRPC load balancing
+  selector:
+    app: notification-pod
+  ports:
+    - name: grpc
+      protocol: TCP
+      port: 9090
+      targetPort: 9090

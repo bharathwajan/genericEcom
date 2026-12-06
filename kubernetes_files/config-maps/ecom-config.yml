@@ -1,0 +1,29 @@
+# This is used in app-deployments for config vars
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ecom-config
+  namespace: production
+data:
+  # 1. Overriding your explicit placeholders
+  APPLICATION_PORT: "8080"
+  LOGGER_FILE_PATH: "/var/log/ecom"
+  NOTIFICATION_SERVICE_GRPC_ADDRESS: "dns:///notification-service.production:9090" # this resolves to the notification service ip by K8s DNS
+  AWS_REGION: "us-east-1"
+  AWS_S3_ENDPOINT: "http://minio-service.production:9000"
+  
+  # 2. Overriding default YAML paths using Relaxed Binding
+  SPRING_PROFILES_ACTIVE: "prod"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres-service.production:5432/ecom"
+  SPRING_REDIS_HOST: "redis-service.production"
+  SPRING_REDIS_PORT: "6379"
+  SPRING_CACHE_TYPE: "redis" # Turn on cache for production
+  CUSTOM_GREETING_MESSAGE: "Welcome to Ecom Microservices Application - Production Environment - from config maps"
+
+  # OpenTelemetry Configuration
+  JAVA_TOOL_OPTIONS: "-javaagent:/app/opentelemetry-javaagent.jar"
+  OTEL_SERVICE_NAME: "ecom-service"
+  OTEL_EXPORTER_OTLP_PROTOCOL: "grpc"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.monitoring.svc.cluster.local:4317" # Observe here the namespace is monitoring and the service name is otel-collector and the port is 4317 which is the default port for OTLP gRPC receiver
+  OTEL_METRICS_EXPORTER: "otlp"
+  OTEL_LOGS_EXPORTER: "otlp"

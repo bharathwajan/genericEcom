@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-deployment
+  namespace: production
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: notification-pod
+  template:
+    metadata:
+      labels:
+        app: notification-pod
+    spec:
+      containers:
+        - name: notification-app
+          image: notification_app_image:latest # Make sure to build this using `eval $(minikube docker-env)`
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9090
+          envFrom:
+            - configMapRef:
+                name: notification-config
+          # Security context matching the USER 10001 in your Dockerfile
+          securityContext:
+            runAsUser: 10001
+            runAsNonRoot: true

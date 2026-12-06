@@ -25,8 +25,9 @@ public class NotificationServiceGRPCClient {
                 .setTo(to)
                 .setMessage(message)
                 .build();
-
-        return notificationServiceStub.sendNotification(request);
+        SendNotificationResponse response = notificationServiceStub.sendNotification(request);
+        logger.info("Received response from Notification Service: {}", response.getResponse());
+        return response;
     }
 
     public SendNotificationResponse sendNotificationFallback(String to, String message, Exception e) {

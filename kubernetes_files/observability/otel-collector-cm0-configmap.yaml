@@ -1,0 +1,43 @@
+apiVersion: v1
+data:
+  otel-collector-config.yaml: |-
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+
+    exporters:
+      prometheusremotewrite:
+        endpoint: "http://mimir:9009/api/v1/push"
+        tls:
+          insecure: true
+
+      otlp:
+        endpoint: "tempo:4317"
+        tls:
+          insecure: true
+
+      # NEW: Using standard OTLP over HTTP instead of the legacy Loki exporter
+      otlphttp/loki:
+        endpoint: "http://loki:3100/otlp"
+
+    service:
+      pipelines:
+        metrics:
+          receivers: [otlp]
+          exporters: [prometheusremotewrite]
+        traces:
+          receivers: [otlp]
+          exporters: [otlp]
+        logs:
+          receivers: [otlp]
+          exporters: [otlphttp/loki] # Updated to use the new exporter
+kind: ConfigMap
+metadata:
+  annotations:
+    use-subpath: "true"
+  labels:
+    io.kompose.service: otel-collector
+  name: otel-collector-cm0
+  namespace: monitoring

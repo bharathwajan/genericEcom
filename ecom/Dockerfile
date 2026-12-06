@@ -8,9 +8,10 @@ RUN mvn clean package -DskipTests
 # Runtime stage (lighter JRE)
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-ENV DB_URL="jdbc:postgresql://db:5432/ecom"
-ENV DB_USERNAME="postgres"
-ENV DB_PASSWORD="sample_password"
+
+# Download the OpenTelemetry Java agent
+ADD https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/latest/download/opentelemetry-javaagent.jar opentelemetry-javaagent.jar
+
 COPY --from=builder /build/target/ecom-0.0.1-SNAPSHOT.jar app.jar
 EXPOSE 8080
 # Run the application with the production profile
